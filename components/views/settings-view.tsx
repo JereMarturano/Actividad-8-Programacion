@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { avatarColor, initials } from "@/lib/data"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
+import { useAuth } from "@/components/auth-context"
 
 const themeOptions = [
   { value: "light", label: "Light", icon: Sun },
@@ -53,9 +54,18 @@ const notificationOptions = [
   },
 ]
 
+import { useUsers } from "@/components/user-store"
+
 export function SettingsView() {
   const { theme, setTheme } = useTheme()
-  const currentUser = { name: "Jeremias Marturano", email: "jeremias.marturano@novatech.io", role: "Administrator" }
+  const { user, updateSession } = useAuth()
+  const { updateUser } = useUsers()
+  const isAdmin = user?.role === "Administrator"
+
+  const [name, setName] = useState(user?.name || "")
+  const [role, setRole] = useState(user?.role || "")
+  const [email, setEmail] = useState(user?.email || "")
+  const [saving, setSaving] = useState(false)
 
   const [notifications, setNotifications] = useState<Record<string, boolean>>(
     () =>
@@ -63,6 +73,45 @@ export function SettingsView() {
         notificationOptions.map((o) => [o.id, o.default]),
       ),
   )
+
+  const handleSaveChanges = async () => {
+    if (!user) return
+    if (!name.trim() || !email.trim()) {
+      toast.error("El nombre y el email son obligatorios.")
+      return
+    }
+
+    setSaving(true)
+    try {
+      const response = await fetch(`/api/users/${user.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-User-Id": user.id,
+          "X-User-Role": user.role,
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          role: role.trim(),
+        }),
+      })
+
+      if (response.ok) {
+        const updatedUser = await response.json()
+        updateSession(updatedUser)
+        toast.success("Perfil actualizado con éxito.")
+      } else {
+        const errText = await response.text()
+        toast.error(errText || "Error al actualizar el perfil.")
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error("Error de conexión al guardar cambios.")
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 p-4 md:p-6">
@@ -84,9 +133,9 @@ export function SettingsView() {
           <div className="flex items-center gap-4">
             <Avatar className="size-16">
               <AvatarFallback
-                className={cn("text-lg font-medium", avatarColor(currentUser.name))}
+                className={cn("text-lg font-medium", avatarColor(name))}
               >
-                {initials(currentUser.name)}
+                {initials(name)}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col gap-2">
@@ -101,20 +150,34 @@ export function SettingsView() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Full name</Label>
-              <Input id="name" defaultValue={currentUser.name} />
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="role">Role</Label>
-              <Input id="role" defaultValue={currentUser.role} />
+              <Input
+                id="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                disabled
+              />
             </div>
             <div className="flex flex-col gap-2 sm:col-span-2">
               <Label htmlFor="email">Email address</Label>
-              <Input id="email" type="email" defaultValue={currentUser.email} />
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
           </div>
           <div className="flex justify-end">
-            <Button onClick={() => toast.success("Profile updated")}>
-              Save changes
+            <Button onClick={handleSaveChanges} disabled={saving}>
+              {saving ? "Guardando..." : "Save changes"}
             </Button>
           </div>
         </CardContent>
@@ -186,30 +249,32 @@ export function SettingsView() {
         </CardContent>
       </Card>
 
-      <Card className="border-destructive/30">
-        <CardHeader>
-          <CardTitle className="text-base text-destructive">
-            Danger zone
-          </CardTitle>
-          <CardDescription>
-            Irreversible actions for your workspace.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">Delete workspace</span>
-            <span className="text-sm text-muted-foreground">
-              Permanently remove NovaTech and all of its data.
-            </span>
-          </div>
-          <Button
-            variant="destructive"
-            onClick={() => toast.error("This is a demo — deletion is disabled")}
-          >
-            Delete workspace
-          </Button>
-        </CardContent>
-      </Card>
+      {isAdmin && (
+        <Card className="border-destructive/30">
+          <CardHeader>
+            <CardTitle className="text-base text-destructive">
+              Danger zone
+            </CardTitle>
+            <CardDescription>
+              Irreversible actions for your workspace.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium">Delete workspace</span>
+              <span className="text-sm text-muted-foreground">
+                Permanently remove NovaTech and all of its data.
+              </span>
+            </div>
+            <Button
+              variant="destructive"
+              onClick={() => toast.error("This is a demo — deletion is disabled")}
+            >
+              Delete workspace
+            </Button>
+          </CardContent>
+        </Card>
+      )}
     </div>
   )
 }

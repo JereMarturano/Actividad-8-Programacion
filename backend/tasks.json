@@ -1,1 +1,100 @@
-[]
+[
+  {
+    "Id": "1",
+    "Key": "NOVA-101",
+    "Title": "Trabajar sobre AplicattionDbContext",
+    "Description": "Se debe actualizar todos los datos necesarios",
+    "Responsible": "Ariel Alejandro Luna",
+    "Status": "Done",
+    "Priority": "Medium",
+    "Tags": [],
+    "CreatedAt": "2026-06-07T00:05:44Z",
+    "UpdatedAt": "2026-06-07T00:06:24Z",
+    "Activity": [
+      {
+        "Id": "a1",
+        "Type": "created",
+        "Actor": "Ariel Alejandro Luna",
+        "Message": "created this task",
+        "Timestamp": "2026-06-07T00:05:44Z"
+      },
+      {
+        "Id": "a2",
+        "Type": "status",
+        "Actor": "Ariel Alejandro Luna",
+        "Message": "moved to In Progress",
+        "Timestamp": "2026-06-07T00:05:52Z"
+      },
+      {
+        "Id": "a3",
+        "Type": "status",
+        "Actor": "Ariel Alejandro Luna",
+        "Message": "moved to Done",
+        "Timestamp": "2026-06-07T00:06:03Z"
+      },
+      {
+        "Id": "a4",
+        "Type": "status",
+        "Actor": "Ariel Alejandro Luna",
+        "Message": "moved to ToDo",
+        "Timestamp": "2026-06-07T00:06:23Z"
+      },
+      {
+        "Id": "a5",
+        "Type": "status",
+        "Actor": "Ariel Alejandro Luna",
+        "Message": "moved to Done",
+        "Timestamp": "2026-06-07T00:06:24Z"
+      }
+    ]
+  },
+  {
+    "Id": "2",
+    "Key": "NOVA-102",
+    "Title": "Cambiar cs de bases de datos",
+    "Description": "",
+    "Responsible": "Jeremias Marturano",
+    "Status": "InProgress",
+    "Priority": "Medium",
+    "Tags": [],
+    "CreatedAt": "2026-06-07T00:06:43Z",
+    "UpdatedAt": "2026-06-07T00:06:47Z",
+    "Activity": [
+      {
+        "Id": "a1",
+        "Type": "created",
+        "Actor": "Jeremias Marturano",
+        "Message": "created this task",
+        "Timestamp": "2026-06-07T00:06:43Z"
+      },
+      {
+        "Id": "a2",
+        "Type": "status",
+        "Actor": "Jeremias Marturano",
+        "Message": "moved to In Progress",
+        "Timestamp": "2026-06-07T00:06:47Z"
+      }
+    ]
+  },
+  {
+    "Id": "3",
+    "Key": "NOVA-103",
+    "Title": "implementar configuraciones de usuarios",
+    "Description": "",
+    "Responsible": "Ariel Alejandro Luna",
+    "Status": "ToDo",
+    "Priority": "Medium",
+    "Tags": [],
+    "CreatedAt": "2026-06-07T00:07:00Z",
+    "UpdatedAt": "2026-06-07T00:07:00Z",
+    "Activity": [
+      {
+        "Id": "a1",
+        "Type": "created",
+        "Actor": "Ariel Alejandro Luna",
+        "Message": "created this task",
+        "Timestamp": "2026-06-07T00:07:00Z"
+      }
+    ]
+  }
+]

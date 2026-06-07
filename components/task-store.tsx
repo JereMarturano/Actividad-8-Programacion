@@ -13,6 +13,7 @@ import {
   type TaskStatus,
   type Priority,
 } from "@/lib/data"
+import { useAuth } from "./auth-context"
 
 interface NewTaskInput {
   title: string
@@ -32,34 +33,49 @@ interface TaskStore {
 const TaskContext = createContext<TaskStore | null>(null)
 
 export function TaskProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth()
   const [tasks, setTasks] = useState<Task[]>([])
 
-  useEffect(() => {
-    async function loadTasks() {
-      try {
-        const response = await fetch("/api/tasks")
-        if (response.ok) {
-          const data = await response.json()
-          setTasks(data)
-        } else {
-          console.error("Failed to load tasks:", response.statusText)
+  const loadTasks = async () => {
+    if (!user) return
+    try {
+      const response = await fetch("/api/tasks", {
+        headers: {
+          "X-User-Id": user.id,
+          "X-User-Role": user.role,
         }
-      } catch (err) {
-        console.error("Error fetching tasks:", err)
+      })
+      if (response.ok) {
+        const data = await response.json()
+        setTasks(data)
+      } else {
+        console.error("Failed to load tasks:", response.statusText)
       }
+    } catch (err) {
+      console.error("Error fetching tasks:", err)
     }
-    loadTasks()
-  }, [])
+  }
+
+  useEffect(() => {
+    if (user) {
+      loadTasks()
+    } else {
+      setTasks([])
+    }
+  }, [user])
 
   const value = useMemo<TaskStore>(() => {
     return {
       tasks,
       addTask: async (input) => {
+        if (!user) return
         try {
           const response = await fetch("/api/tasks", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              "X-User-Id": user.id,
+              "X-User-Role": user.role,
             },
             body: JSON.stringify({
               title: input.title,
@@ -80,11 +96,14 @@ export function TaskProvider({ children }: { children: ReactNode }) {
         }
       },
       updateStatus: async (id, status) => {
+        if (!user) return
         try {
           const response = await fetch(`/api/tasks/${id}/status`, {
             method: "PUT",
             headers: {
               "Content-Type": "application/json",
+              "X-User-Id": user.id,
+              "X-User-Role": user.role,
             },
             body: JSON.stringify({ status }),
           })
@@ -102,7 +121,7 @@ export function TaskProvider({ children }: { children: ReactNode }) {
       },
       getTask: (id) => tasks.find((t) => t.id === id),
     }
-  }, [tasks])
+  }, [tasks, user])
 
   return <TaskContext.Provider value={value}>{children}</TaskContext.Provider>
 }

@@ -1,0 +1,20 @@
+[
+  {
+    "Id": "1",
+    "Name": "Jeremias Marturano",
+    "Email": "jeremias.marturano@novatech.io",
+    "PasswordHash": "25ttJOiInHTxPMSn2RSsUUnN0j61HPfSxXvmxOy4urRyRP6TFfRxXT3GJCm0vBMw",
+    "Role": "Administrator",
+    "CreatedAt": "2026-06-07T00:02:24Z",
+    "UpdatedAt": "2026-06-07T00:02:24Z"
+  },
+  {
+    "Id": "2",
+    "Name": "Ariel Alejandro Luna",
+    "Email": "aleluna@gmail.com",
+    "PasswordHash": "owSkEnOeKj5X5GWZS/\u002BBUPjNk5eLW30ayUfFaop51G8P6FO43\u002B60CFOC6xHil/FT",
+    "Role": "Member",
+    "CreatedAt": "2026-06-07T00:04:00Z",
+    "UpdatedAt": "2026-06-07T00:04:00Z"
+  }
+]

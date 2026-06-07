@@ -28,13 +28,15 @@ import {
 } from "@/components/ui/select"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useTasks } from "@/components/task-store"
+import { useUsers } from "@/components/user-store"
+import { useAuth } from "@/components/auth-context"
 import {
-  members,
   avatarColor,
   initials,
   type Priority,
   type TaskStatus,
 } from "@/lib/data"
+import { useEffect } from "react"
 
 export function CreateTaskDialog({
   open,
@@ -44,17 +46,29 @@ export function CreateTaskDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const { addTask } = useTasks()
+  const { users } = useUsers()
+  const { user } = useAuth()
+  const isMember = user?.role === "Member"
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
-  const [responsible, setResponsible] = useState(members[0].name)
+  const [responsible, setResponsible] = useState("")
   const [status, setStatus] = useState<TaskStatus>("ToDo")
   const [priority, setPriority] = useState<Priority>("Medium")
   const [titleError, setTitleError] = useState(false)
 
+  // Set default assignee when users load
+  useEffect(() => {
+    if (isMember && user) {
+      setResponsible(user.name)
+    } else if (users.length > 0 && !responsible) {
+      setResponsible(users[0].name)
+    }
+  }, [users, responsible, isMember, user])
+
   const reset = () => {
     setTitle("")
     setDescription("")
-    setResponsible(members[0].name)
+    setResponsible(users[0]?.name || "")
     setStatus("ToDo")
     setPriority("Medium")
     setTitleError(false)
@@ -128,12 +142,13 @@ export function CreateTaskDialog({
               <Select
                 value={responsible}
                 onValueChange={(v) => setResponsible(v ?? "")}
+                disabled={isMember}
               >
                 <SelectTrigger id="task-assignee">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {members.map((m) => (
+                  {users.map((m) => (
                     <SelectItem key={m.id} value={m.name}>
                       <span className="flex items-center gap-2">
                         <Avatar className="size-5">

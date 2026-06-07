@@ -1,6 +1,6 @@
 "use client"
 
-import { Bell, Search, Check } from "lucide-react"
+import { Bell, Search, Check, ChevronDown, User, Settings, CreditCard, LogOut } from "lucide-react"
 import { useState } from "react"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Input } from "@/components/ui/input"
@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { useAuth } from "@/components/auth-context"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +29,7 @@ import { avatarColor, initials } from "@/lib/data"
 const notifications: { id: string; title: string; time: string; unread: boolean }[] = []
 
 export function AppHeader({ title }: { title: string }) {
+  const { user, logout } = useAuth()
   const [query, setQuery] = useState("")
   const unread = notifications.filter((n) => n.unread).length
 
@@ -111,35 +113,70 @@ export function AppHeader({ title }: { title: string }) {
           render={
             <Button
               variant="ghost"
-              className="h-9 gap-2 px-1.5 pr-2.5 max-sm:px-1"
+              className="h-10 gap-2.5 px-2 rounded-xl border border-border/10 hover:bg-accent/50 transition-all duration-200"
               aria-label="Account menu"
             />
           }
         >
-          <Avatar className="size-7">
-            <AvatarFallback className={avatarColor("Jeremias Marturano")}>
-              {initials("Jeremias Marturano")}
+          <Avatar className="size-7 ring-1 ring-border/20">
+            <AvatarFallback className={avatarColor(user?.name || "User")}>
+              {initials(user?.name || "User")}
             </AvatarFallback>
           </Avatar>
-          <span className="text-sm font-medium max-sm:hidden">Jeremias Marturano</span>
+          <span className="text-sm font-semibold max-sm:hidden tracking-tight text-foreground/90">{user?.name || "User"}</span>
+          <ChevronDown className="size-4 text-muted-foreground/85 max-sm:hidden" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel>
-            <div className="flex flex-col">
-              <span className="text-sm font-medium">Jeremias Marturano</span>
-              <span className="text-xs font-normal text-muted-foreground">
-                jeremias.marturano@novatech.io
+        <DropdownMenuContent align="end" className="w-64 p-1.5 shadow-xl border border-border/50 rounded-xl bg-popover text-popover-foreground">
+          <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border/40 mb-1.5">
+            <Avatar className="size-9 ring-2 ring-primary/10">
+              <AvatarFallback className={`${avatarColor(user?.name || "User")} text-sm font-medium`}>
+                {initials(user?.name || "User")}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col min-w-0">
+              <span className="text-sm font-semibold truncate leading-tight">
+                {user?.name || "User"}
+              </span>
+              <span className="text-xs text-muted-foreground truncate leading-normal mt-0.5">
+                {user?.email || "usuario@ejemplo.com"}
               </span>
             </div>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Workspace settings</DropdownMenuItem>
-            <DropdownMenuItem>Billing</DropdownMenuItem>
+          </div>
+          <DropdownMenuGroup className="space-y-0.5">
+            <DropdownMenuItem className="flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer hover:bg-accent hover:text-accent-foreground">
+              <div className="flex items-center gap-2.5">
+                <User className="size-4 text-muted-foreground group-hover/dropdown-menu-item:text-foreground" />
+                <span>Mi perfil</span>
+              </div>
+              <kbd className="pointer-events-none hidden items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[9px] text-muted-foreground sm:flex">
+                ⇧⌘P
+              </kbd>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer hover:bg-accent hover:text-accent-foreground">
+              <div className="flex items-center gap-2.5">
+                <Settings className="size-4 text-muted-foreground group-hover/dropdown-menu-item:text-foreground" />
+                <span>Ajustes</span>
+              </div>
+              <kbd className="pointer-events-none hidden items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[9px] text-muted-foreground sm:flex">
+                ⌘,
+              </kbd>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer hover:bg-accent hover:text-accent-foreground">
+              <div className="flex items-center gap-2.5">
+                <CreditCard className="size-4 text-muted-foreground group-hover/dropdown-menu-item:text-foreground" />
+                <span>Facturación</span>
+              </div>
+            </DropdownMenuItem>
           </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive">Sign out</DropdownMenuItem>
+          <DropdownMenuSeparator className="my-1.5 bg-border/40" />
+          <DropdownMenuItem
+            variant="destructive"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10 hover:text-destructive cursor-pointer transition-colors"
+            onClick={logout}
+          >
+            <LogOut className="size-4" />
+            <span className="font-medium">Cerrar sesión</span>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>

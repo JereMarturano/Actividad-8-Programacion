@@ -35,8 +35,9 @@ import {
 } from "@/components/ui/chart"
 import { Progress } from "@/components/ui/progress"
 import { useTasks } from "@/components/task-store"
+import { useUsers } from "@/components/user-store"
 import { useSimulatedLoading } from "@/hooks/use-simulated-loading"
-import { members, statusMeta, type Priority } from "@/lib/data"
+import { statusMeta, type Priority } from "@/lib/data"
 import { cn } from "@/lib/utils"
 
 const statusConfig = {
@@ -63,6 +64,7 @@ const priorityColors: Record<Priority, string> = {
 
 export function ReportsView() {
   const { tasks } = useTasks()
+  const { users } = useUsers()
   const loading = useSimulatedLoading(600)
 
   const total = tasks.length
@@ -83,7 +85,7 @@ export function ReportsView() {
 
   const workloadData = useMemo(
     () =>
-      members.map((m) => {
+      users.map((m) => {
         const assigned = tasks.filter((t) => t.responsible === m.name)
         return {
           name: m.name.split(" ")[0],
@@ -91,7 +93,7 @@ export function ReportsView() {
           done: assigned.filter((t) => t.status === "Done").length,
         }
       }),
-    [tasks],
+    [tasks, users],
   )
 
   const priorityData = useMemo(

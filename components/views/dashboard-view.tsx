@@ -26,6 +26,7 @@ import { useSimulatedLoading } from "@/hooks/use-simulated-loading"
 import { formatRelative, priorityMeta } from "@/lib/data"
 import type { View } from "@/components/app-sidebar"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/components/auth-context"
 
 export function DashboardView({
   onViewChange,
@@ -37,6 +38,7 @@ export function DashboardView({
   onCreate: () => void
 }) {
   const { tasks } = useTasks()
+  const { user } = useAuth()
   const loading = useSimulatedLoading()
 
   const total = tasks.length
@@ -51,28 +53,28 @@ export function DashboardView({
       value: total,
       icon: ListChecks,
       tint: "bg-primary/10 text-primary",
-      delta: "+12%",
+      delta: total ? "100%" : "0%",
     },
     {
       label: "Pending",
       value: todo,
       icon: Circle,
       tint: "bg-muted text-muted-foreground",
-      delta: "+3",
+      delta: `${total ? Math.round((todo / total) * 100) : 0}%`,
     },
     {
       label: "In progress",
       value: inProgress,
       icon: Timer,
       tint: "bg-sky-500/10 text-sky-600 dark:text-sky-400",
-      delta: "+5",
+      delta: `${total ? Math.round((inProgress / total) * 100) : 0}%`,
     },
     {
       label: "Completed",
       value: done,
       icon: CheckCircle2,
       tint: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-      delta: "+8%",
+      delta: `${total ? Math.round((done / total) * 100) : 0}%`,
     },
   ]
 
@@ -88,7 +90,7 @@ export function DashboardView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-balance">
-            Welcome back, Ana
+            Welcome back, {user?.name || "User"}
           </h2>
           <p className="text-sm text-muted-foreground">
             Here&apos;s what&apos;s happening across your team today.
